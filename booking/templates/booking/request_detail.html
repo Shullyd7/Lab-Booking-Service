@@ -1,0 +1,67 @@
+{% extends "booking/base.html" %}
+{% block title %}Request #{{ test_request.pk }} – LabConnect{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'patient_dashboard' %}" class="text-decoration-none text-muted small">
+    <i class="bi bi-arrow-left me-1"></i>Back to My Requests
+  </a>
+</div>
+
+<div class="card p-4">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h5 class="fw-bold mb-1">{{ test_request.test_name }}</h5>
+      <small class="text-muted">Request #{{ test_request.pk }} &middot; Submitted {{ test_request.created_at|date:"M d, Y H:i" }}</small>
+    </div>
+    <span class="badge bg-{{ test_request.status_colour }} fs-6">{{ test_request.get_status_display }}</span>
+  </div>
+
+  {% if test_request.description %}
+  <div class="mb-3 p-3 bg-light rounded">
+    <small class="text-muted d-block mb-1 fw-semibold">Your Notes</small>
+    <p class="mb-0">{{ test_request.description }}</p>
+  </div>
+  {% endif %}
+
+  <!-- Status timeline -->
+  <div class="mb-4">
+    <small class="text-muted fw-semibold d-block mb-3">PROGRESS</small>
+    <div class="d-flex align-items-center">
+      {% for step in timeline %}
+        <div class="text-center">
+          <div class="timeline-dot mx-auto
+            {% if step.current %}bg-{{ step.colour }} text-white shadow
+            {% elif step.done %}bg-{{ step.colour }} bg-opacity-25 text-{{ step.colour }}
+            {% else %}bg-light border text-muted{% endif %}">
+            {% if step.done and not step.current %}<i class="bi bi-check"></i>{% endif %}
+          </div>
+          <div style="font-size:.65rem; margin-top:5px; font-weight:{% if step.current %}600{% else %}400{% endif %};
+            color:{% if step.current %}#0d6efd{% elif step.done %}#198754{% else %}#adb5bd{% endif %};">
+            {{ step.label }}
+          </div>
+        </div>
+        {% if not forloop.last %}
+          <div class="timeline-line {% if step.done %}bg-success{% else %}bg-light{% endif %}"></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Result notes (visible only when result is ready) -->
+  {% if test_request.status == 'result_ready' %}
+  <div class="alert alert-success">
+    <h6 class="fw-bold mb-2"><i class="bi bi-clipboard2-check me-2"></i>Your Result is Ready</h6>
+    {% if test_request.result_notes %}
+      <p class="mb-0">{{ test_request.result_notes }}</p>
+    {% else %}
+      <p class="mb-0 text-muted">Please contact your doctor to discuss your results.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="text-muted small mt-2">
+    Last updated: {{ test_request.updated_at|date:"M d, Y H:i" }}
+  </div>
+</div>
+{% endblock %}

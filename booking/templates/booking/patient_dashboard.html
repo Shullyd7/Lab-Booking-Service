@@ -1,0 +1,69 @@
+{% extends "booking/base.html" %}
+{% block title %}My Requests – LabConnect{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">My Test Requests</h4>
+    <small class="text-muted">Track the status of your lab tests</small>
+  </div>
+  <a href="{% url 'request_test' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>Request a Test
+  </a>
+</div>
+
+{% if test_requests %}
+  <div class="d-flex flex-column gap-3">
+    {% for req in test_requests %}
+    <div class="card p-4">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h6 class="fw-semibold mb-1">{{ req.test_name }}</h6>
+          <small class="text-muted">
+            <i class="bi bi-calendar3 me-1"></i>{{ req.created_at|date:"M d, Y" }}
+            &nbsp;·&nbsp; Request #{{ req.pk }}
+          </small>
+        </div>
+        <span class="badge bg-{{ req.status_colour }}">{{ req.get_status_display }}</span>
+      </div>
+
+      <!-- Status timeline -->
+      <div class="d-flex align-items-center my-3">
+        {% for step in req.get_timeline %}
+          <div class="text-center">
+            <div class="timeline-dot mx-auto
+              {% if step.current %}bg-{{ step.colour }} text-white
+              {% elif step.done %}bg-{{ step.colour }} bg-opacity-25 text-{{ step.colour }}
+              {% else %}bg-light border text-muted{% endif %}">
+              {% if step.done and not step.current %}<i class="bi bi-check"></i>{% endif %}
+            </div>
+            <div style="font-size:.6rem; margin-top:4px; white-space:nowrap;
+              color:{% if step.current %}#0d6efd{% else %}#adb5bd{% endif %};">
+              {{ step.label }}
+            </div>
+          </div>
+          {% if not forloop.last %}
+            <div class="timeline-line {% if step.done %}bg-{{ step.colour }}{% else %}bg-light{% endif %}"></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="text-end">
+        <a href="{% url 'request_detail' req.pk %}" class="btn btn-sm btn-outline-primary">
+          View Details <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="card p-5 text-center text-muted">
+    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+    <p class="mb-3">You haven't submitted any test requests yet.</p>
+    <a href="{% url 'request_test' %}" class="btn btn-primary mx-auto" style="width:fit-content">
+      Request Your First Test
+    </a>
+  </div>
+{% endif %}
+{% endblock %}

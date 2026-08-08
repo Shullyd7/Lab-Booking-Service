@@ -1,0 +1,81 @@
+{% extends "booking/base.html" %}
+{% block title %}Advance Request #{{ test_request.pk }} – LabConnect{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'lab_dashboard' %}" class="text-decoration-none text-muted small">
+    <i class="bi bi-arrow-left me-1"></i>Back to Lab Dashboard
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-1">Advance Request Status</h5>
+      <p class="text-muted small mb-4">
+        Request #{{ test_request.pk }} &middot; Patient: {{ test_request.patient.get_full_name|default:test_request.patient.username }}
+      </p>
+
+      <div class="mb-3 row">
+        <span class="col-5 text-muted small fw-semibold">Test</span>
+        <span class="col-7 fw-semibold">{{ test_request.test_name }}</span>
+      </div>
+      <div class="mb-3 row">
+        <span class="col-5 text-muted small fw-semibold">Current Status</span>
+        <span class="col-7">
+          <span class="badge bg-{{ test_request.status_colour }}">{{ test_request.get_status_display }}</span>
+        </span>
+      </div>
+
+      {% if test_request.next_status %}
+        <div class="mb-4 row">
+          <span class="col-5 text-muted small fw-semibold">Next Status</span>
+          <span class="col-7">
+            <span class="badge bg-secondary">{{ test_request.next_status_display }}</span>
+          </span>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+
+          {% if test_request.next_status == 'result_ready' %}
+          <div class="mb-4">
+            <label for="result_notes" class="form-label fw-semibold">
+              Result Notes <span class="text-muted fw-normal">(optional)</span>
+            </label>
+            <textarea
+              class="form-control"
+              id="result_notes"
+              name="result_notes"
+              rows="4"
+              placeholder="Enter lab findings, values, or instructions for the patient…"
+            ></textarea>
+            <div class="form-text">
+              <i class="bi bi-bell me-1"></i>
+              The patient will be notified that their result is ready.
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-arrow-right-circle me-1"></i>
+              Advance to "{{ test_request.next_status_display }}"
+            </button>
+            <a href="{% url 'lab_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+
+      {% else %}
+        <div class="alert alert-success mt-2">
+          <i class="bi bi-check-circle-fill me-2"></i>
+          This request is at the final stage — result has been marked as ready.
+        </div>
+        <a href="{% url 'lab_dashboard' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
